@@ -1,0 +1,28 @@
+services:
+  llm-server:
+    image: ghcr.io/ggml-org/llama.cpp:server-vulkan
+    container_name: gemma4-inference
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    devices:
+      - "/dev/dri/renderD128:/dev/dri/renderD128"
+    group_add:
+      - "990"
+    volumes:
+      - "/home/owen/.cache/huggingface/hub/blobs/57/57b5b29923e69e77283364f4d8d9b3ae3e6bb8656493d90075e9bbaaf26bf0bc:/models/gemma4.gguf:ro"
+    command:
+      - "-m"
+      - "/models/gemma4.gguf"
+      - "--alias"
+      - "gemma-4-26b-a4b"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8080"
+      - "-ngl"
+      - "99"
+      - "-c"
+      - "8192"
+      - "--jinja"
+      - "--no-ui"
